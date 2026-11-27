@@ -1,6 +1,7 @@
 const foodsService = require('./foods.service.js');
+const { mysqlPromise: pool } = require('../../config/db.js');
 
-const getFoods = async(req, res) => {
+const getFoods = async(req, res, next) => {
     try {
         const filters = {
             categoryID: req.query.categoryID,
@@ -18,19 +19,33 @@ const getFoods = async(req, res) => {
     }
 };
 
-const updateFood = async(req, res) => {
+const updateFood = async(req, res, next) => {
+    let connection;
     try {
-        const filters = {
+        const payload = {
             foodID: req.params.foodID,
+            foodName: req.body.foodName,
+            foodStatus: req.body.foodStatus,
+            foodDescription: req.body.foodDescription,
+            foodPrice: req.body.foodPrice,
+            categoryID: req.body.categoryID,
         };
 
-        const updated = await foodsService.udpateFood(filters);
+        connection = await pool.getConnection();
 
+        await connection.beginTransaction();
+        
+        const updatedFood = await foodsService.updateFood(payload, connection);
+
+        await connection.commit();
         return res.status(200).json({
-            data: foods,
+            data: updatedFood,
         });
     } catch (error) {
+        if(connection) await connection.rollback();
         next(error);
+    } finally {
+        if(connection) await connection.release();
     }
 }
 

@@ -15,9 +15,26 @@ const getFoods = async(filters) => {
     return formatted;
 }
 
-const updateFood = async(filters) => {
-    const updated = await foodsRepository.updateFood(filters);
-    return updated;
+const updateFood = async(payload, connection) => {
+    const currentFoodData = await foodsRepository.getFoodByID(payload.foodID);
+
+    const hasChangedPrice = Number(currentFoodData.foodPrice) !== payload.foodPrice;
+    if(hasChangedPrice){
+        await foodsRepository.updateFoodPrice(payload, connection);
+    }
+
+    const result = await foodsRepository.updateFood(payload, connection);
+
+    if (result.affectedRows === 0) {
+        throw new Error("Food not found");
+    }
+
+    return {
+        updated: result.changedRows > 0,
+        message: result.changedRows > 0
+            ? "Food updated successfully"
+            : "No changes detected"
+    };
 }
 
 

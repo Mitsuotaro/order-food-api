@@ -22,8 +22,32 @@ async function getFoods(){
     return rows;
 };
 
-async function updateFood(){
-    const response = await pool.query(`
+async function getFoodByID(foodID, connection = pool){
+    const [ rows ] = await connection.query(`
+            SELECT 
+                f.id AS foodID,
+                f.name as foodName,
+                f.price as foodPrice,
+                f.description as foodDescription,
+                f.category_id as categoryID,
+                f.status as foodStatus,
+                fc.description AS categoryDescription
+
+            FROM foods f
+            INNER JOIN food_category fc ON fc.id = f.category_id
+            
+            WHERE f.status = ?
+                AND f.id = ?
+        `, [
+            1,
+            foodID
+        ]);
+
+    return rows[0];
+};
+
+async function updateFood(payload, connection){
+    const [ result ] = await connection.query(`
         UPDATE foods
             SET 
                 name = ?,
@@ -33,16 +57,41 @@ async function updateFood(){
                 price = ?
 
             WHERE id = ?
-    `);
+    `, [
+        payload.foodName,
+        payload.foodDescription,
+        payload.categoryID,
+        payload.foodStatus,
+        payload.foodPrice,
+        payload.foodID
+    ]);
 
-    console.log("updateFood: ", response);
+    return result;
+}
 
-    return response;
+async function updateFoodPrice(payload, connection){
+    const [ result ] = await connection.query(`
+        INSERT INTO food_price
+            (price, food_id, created_date_time, created_by_id, status)
+        
+        VALUES
+            (?, ?, ?, ?, ?)
+    `, [
+        payload.foodPrice,
+        payload.foodID,
+        new Date(),
+        1,
+        1,
+    ]);
+
+    return result;
 }
 
 module.exports = {
     getFoods,
     updateFood,
+    getFoodByID,
+    updateFoodPrice,
 }
 
 // export const findAll = async ({
