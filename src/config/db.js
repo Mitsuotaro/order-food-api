@@ -22,7 +22,6 @@ const mysqlPromise = mysql.createPool({
 mysqlPromise.getConnection()
 
 .then(connection => {
-    console.log('✅ Connected to MariaDB successfully!');
     connection.release();
 })
 .catch(error => {

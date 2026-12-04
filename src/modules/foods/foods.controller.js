@@ -49,7 +49,36 @@ const updateFood = async(req, res, next) => {
     }
 }
 
+const insertFood = async(req, res, next) => {
+    let connection;
+    try {
+        const payload = {
+            foodName: req.body.foodName,
+            foodDescription: req.body.foodDescription,
+            foodPrice: req.body.foodPrice,
+            categoryID: req.body.categoryID,
+        };
+
+        connection = await pool.getConnection();
+
+        await connection.beginTransaction();
+
+        const result = await foodsService.insertFood(payload, connection);
+
+        await connection.commit();
+        return res.status(200).json({
+            data: result,
+        });
+    } catch (error) {
+        if(connection) await connection.rollback();
+        next(error);
+    } finally {
+        if(connection) await connection.release();
+    }
+}
+
 module.exports = {
     getFoods,
-    updateFood
+    updateFood,
+    insertFood
 };

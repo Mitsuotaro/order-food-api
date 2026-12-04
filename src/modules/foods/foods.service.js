@@ -37,8 +37,24 @@ const updateFood = async(payload, connection) => {
     };
 }
 
+const insertFood = async(payload, connection) => {
+    const isExistingFood = await foodsRepository.getFoodByName(payload.foodName, connection);
+
+    if(isExistingFood){
+        throw new Error("Food is already existing");
+    }
+
+    const result = await foodsRepository.insertFood(payload, connection);
+
+    return {
+        inserted: result.affectedRows === 1,
+        message: "Successfully inserted new food",
+    };
+}
+
 
 module.exports = {
     getFoods,
     updateFood,
+    insertFood
 };

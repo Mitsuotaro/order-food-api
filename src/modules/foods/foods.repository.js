@@ -87,11 +87,43 @@ async function updateFoodPrice(payload, connection){
     return result;
 }
 
+async function insertFood(payload, connection){
+    const [ result ] = await connection.query(`
+            INSERT INTO foods
+                (name, description, category_id, created_by_id, created_date_time, status, price)
+            
+            VALUES
+                (?, ?, ?, ?, ?, ?, ?)
+    `, [
+        payload.foodName,
+        payload.foodDescription,
+        payload.categoryID,
+        1,
+        new Date(),
+        1,
+        payload.foodPrice
+    ]);
+
+    return result;
+}
+
+async function getFoodByName(foodName, connection){
+    const [ result ] = await connection.query(`
+            SELECT * FROM foods WHERE name = ?
+    `, [
+        foodName
+    ]);
+
+    return result[0];
+}
+
 module.exports = {
     getFoods,
     updateFood,
     getFoodByID,
     updateFoodPrice,
+    insertFood,
+    getFoodByName,
 }
 
 // export const findAll = async ({
