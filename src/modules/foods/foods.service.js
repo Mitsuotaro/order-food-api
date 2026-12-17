@@ -1,4 +1,5 @@
 const foodsRepository = require('./foods.repository.js');
+const AppError = require('../../utils/AppError.js');
 
 const getFoods = async(filters) => {
     const foods = await foodsRepository.getFoods(filters);
@@ -26,7 +27,7 @@ const updateFood = async(payload, connection) => {
     const result = await foodsRepository.updateFood(payload, connection);
 
     if (result.affectedRows === 0) {
-        throw new Error("Food not found");
+        throw new AppError("Food not found", 404);
     }
 
     return {
@@ -41,7 +42,7 @@ const insertFood = async(payload, connection) => {
     const isExistingFood = await foodsRepository.getFoodByName(payload.foodName, connection);
 
     if(isExistingFood){
-        throw new Error("Food is already existing");
+        throw new AppError("Food is already existing", 409);
     }
 
     const result = await foodsRepository.insertFood(payload, connection);
