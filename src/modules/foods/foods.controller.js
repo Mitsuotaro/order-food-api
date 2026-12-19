@@ -1,4 +1,5 @@
 const foodsService = require('./foods.service.js');
+const foodResource = require('./foods.resource.js');
 const { mysqlPromise: pool } = require('../../config/db.js');
 
 const getFoods = async(req, res, next) => {
@@ -11,7 +12,7 @@ const getFoods = async(req, res, next) => {
         const foods = await foodsService.getFoods(filters);
 
         return res.status(200).json({
-            data: foods,
+            data: foods.map(foodResource.formatFood)
         });
     } catch (error) {
         console.error("An error occurred on getFoods: ", error);
